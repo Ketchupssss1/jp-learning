@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語 基本語彙100 フラッシュカード | Japanese 100 Basic Vocabulary Flashcards</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --card-bg: #ffffff;
+    --text: #172b40;
+    --muted: #53677a;
+    --primary: #155eaa;
+    --primary-hover: #104985;
+    --secondary: #e8eef5;
+    --good: #17643b;
+    --good-bg: #e5f6e9;
+    --bad: #a22a35;
+    --bad-bg: #fff0ee;
+    --border: #dce4ec;
+    --accent: #e6a23c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 780px;
+    margin: auto;
+    padding: 20px 16px 48px;
+  }
+  header, .panel, .card-container, footer {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(23, 43, 64, 0.04);
+  }
+  h1 {
+    font-size: clamp(22px, 4.5vw, 32px);
+    margin: 6px 0 8px;
+    line-height: 1.3;
+  }
+  small.tag {
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-size: 12px;
+  }
+  p.sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  select, button {
+    font: inherit;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  select {
+    border: 1px solid #9aafc2;
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+  }
+  button {
+    border: 0;
+    font-weight: 700;
+    background: var(--primary);
+    color: #fff;
+  }
+  button:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  button.secondary {
+    background: var(--secondary);
+    color: var(--text);
+  }
+  button.secondary:hover:not(:disabled) {
+    background: #d7e1ec;
+  }
+  button.good-btn {
+    background: var(--good);
+    color: #fff;
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+  }
+  button.good-btn:hover { background: #114d2d; }
+  button.bad-btn {
+    background: var(--bad);
+    color: #fff;
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+  }
+  button.bad-btn:hover { background: #822029; }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    text-align: center;
+  }
+  .stat-box {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 6px;
+  }
+  .stat-num {
+    font-size: 20px;
+    font-weight: 800;
+    display: block;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  progress {
+    width: 100%;
+    height: 10px;
+    accent-color: var(--primary);
+    margin-top: 12px;
+  }
+  .day-tracker {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .day-pill {
+    flex: 1;
+    min-width: 68px;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .day-pill.done {
+    background: var(--good-bg);
+    color: var(--good);
+    border-color: #b7e3c4;
+  }
+  .day-pill.today {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+  }
+
+  /* Flashcard Area */
+  .card-container {
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    padding: 24px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .badge {
+    background: var(--secondary);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .badge.review {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+  .badge.mastered {
+    background: var(--good-bg);
+    color: var(--good);
+  }
+  .card-body {
+    text-align: center;
+    padding: 28px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .word-main {
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 800;
+    margin: 8px 0;
+    letter-spacing: 0.02em;
+  }
+  ruby rt {
+    font-size: 0.42em;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .furigana-toggle-area {
+    margin-bottom: 10px;
+  }
+  .tap-hint {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  .back-content {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px dashed var(--border);
+    text-align: left;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .meaning-box {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .example-box {
+    background: var(--bg);
+    border-left: 4px solid var(--primary);
+    padding: 14px 16px;
+    border-radius: 0 10px 10px 0;
+  }
+  .example-jp {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 2.1;
+  }
+  .example-en {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .card-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .flip-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+  }
+  .hidden { display: none !important; }
+  .hide-rt rt { visibility: hidden; }
+
+  /* Word List Modal / Accordion */
+  details summary {
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--primary);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th { background: var(--bg); }
+  .status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  @media (max-width: 520px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <small class="tag">JAPANESE • 100 ESSENTIAL WORDS • 7-DAY CHALLENGE</small>
+    <h1>日本語 基本語彙100 フラッシュ暗記カード</h1>
+    <p class="sub">日付・数え方・動物・基本動詞・形容詞・日常の言葉（100語）。「まだ覚えていない」を選んだカードは自動で再出題されます。進捗はブラウザに自動保存されるので、1週間かけて毎日トライできます！</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls-bar">
+      <div>
+        <label for="catSelect" style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">カテゴリー / Mode</label>
+        <select id="catSelect">
+          <option value="all">すべて (All 100 words)</option>
+          <option value="review">苦手のみ集中復習 (Missed / Review Only)</option>
+          <option value="日付・時間">1. 日付・時間 (Dates & Time)</option>
+          <option value="数え方">2. 数え方 (Counters & Numbers)</option>
+          <option value="動物">3. 動物の名前 (Animals)</option>
+          <option value="基本動詞">4. 基本動詞 (Basic Verbs)</option>
+          <option value="形容詞">5. 形容詞 (Adjectives)</option>
+          <option value="日常の単語">6. 日常の単語 (Daily Life & Objects)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <button class="secondary" id="toggleFuriBtn" type="button">ふりがな: ON</button>
+        <button class="secondary" id="shuffleBtn" type="button">シャッフル</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-num" id="statMastered" style="color:var(--good)">0</span>
+        <span class="stat-label">覚えた (Mastered)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="statReview" style="color:var(--bad)">0</span>
+        <span class="stat-label">要復習 (To Review)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="statUnseen">100</span>
+        <span class="stat-label">未学習 (New)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="statQueue">100</span>
+        <span class="stat-label">残りキュー (Queue)</span>
+      </div>
+    </div>
+
+    <progress id="progressBar" max="100" value="0"></progress>
+
+    <div style="margin-top:12px;">
+      <small style="font-weight:700;color:var(--muted);">1週間チャレンジ記録 (7-Day Practice Log):</small>
+      <div class="day-tracker" id="dayTracker"></div>
+    </div>
+  </section>
+
+  <section class="card-container" id="cardArea">
+    <div class="card-header">
+      <span id="cardMeta">#1 • カテゴリー</span>
+      <span class="badge" id="cardStatusBadge">未学習</span>
+    </div>
+
+    <div class="card-body" id="cardBody" title="クリックして答えを見る">
+      <div class="word-main" id="wordDisplay"></div>
+      <div class="tap-hint" id="tapHint">タップまたは「答えを見る」を押してください (Click to flip)</div>
+
+      <div class="back-content hidden" id="backContent">
+        <div class="meaning-box" id="meaningDisplay"></div>
+        <div class="example-box">
+          <div class="example-jp" id="exJpDisplay"></div>
+          <div class="example-en" id="exEnDisplay"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <button class="flip-btn" id="flipBtn" type="button">答えを見る / Flip Card</button>
+      <div class="card-actions hidden" id="rateActions">
+        <button class="bad-btn" id="btnAgain" type="button">✗ まだ覚えていない (あとで再出題)</button>
+        <button class="good-btn" id="btnKnow" type="button">✓ 覚えた！ (Mastered)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="completePanel" style="text-align:center;">
+    <h2 style="margin-top:0;color:var(--good);">🎉 このセットのカードをすべて完了しました！</h2>
+    <p>よく頑張りました！「まだ覚えていない」を選んだ単語もすべてクリアしました。<br>明日また開いて記憶を定着させましょう。</p>
+    <button id="restartSessionBtn" type="button">もう一度最初から練習する</button>
+  </section>
+
+  <details class="panel">
+    <summary>全100語リスト＆習得状況を確認する (View All 100 Words)</summary>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>カテゴリー</th>
+            <th>単語 (ふりがな)</th>
+            <th>意味</th>
+            <th>状態</th>
+          </tr>
+        </thead>
+        <tbody id="wordTableBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="secondary" id="resetAllBtn" type="button" style="color:var(--bad);">学習データをリセット (Reset Progress)</button>
+    </div>
+  </details>
+
+  <footer>
+    学習記録は自動保存されます（ブラウザのローカルストレージを使用）。1日15〜20語ずつ進めたり、週末に全100語総復習したりして1週間でマスターしましょう！
+  </footer>
+</main>
+
+<script>
+// Helper to convert "漢字[かんじ]" notation into <ruby>漢字<rt>かんじ</rt></ruby>
+function toRuby(str) {
+  return str.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>');
+}
+function toPlainReading(str) {
+  return str.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g, '$1（$2）');
+}
+
+// 100 Basic Japanese Vocabulary Words
+const VOCAB = [
+  // 1. 日付・時間 (Dates & Time) - 18 words
+  { id: 1, cat: "日付・時間", w: "今日[きょう]", m: "today", ex: "今日[きょう]は いい 天気[てんき]です。", exEn: "Today is nice weather." },
+  { id: 2, cat: "日付・時間", w: "昨日[きのう]", m: "yesterday", ex: "昨日[きのう] 映画[えいが]を 見[み]ました。", exEn: "I watched a movie yesterday." },
+  { id: 3, cat: "日付・時間", w: "明日[あした]", m: "tomorrow", ex: "明日[あした] 東京[とうきょう]へ 行[い]きます。", exEn: "I will go to Tokyo tomorrow." },
+  { id: 4, cat: "日付・時間", w: "毎日[まいにち]", m: "every day", ex: "毎日[まいにち] 日本語[にほんご]を 勉強[べんきょう]します。", exEn: "I study Japanese every day." },
+  { id: 5, cat: "日付・時間", w: "今週[こんしゅう]", m: "this week", ex: "今週[こんしゅう]の 土曜日[どようび]は 暇[ひま]です。", exEn: "I am free this Saturday." },
+  { id: 6, cat: "日付・時間", w: "先週[せんしゅう]", m: "last week", ex: "先週[せんしゅう] 友達[ともだち]に 会[あ]いました。", exEn: "I met my friend last week." },
+  { id: 7, cat: "日付・時間", w: "来週[らいしゅう]", m: "next week", ex: "来週[らいしゅう] テストが あります。", exEn: "There is a test next week." },
+  { id: 8, cat: "日付・時間", w: "一日[ついたち]", m: "1st day of the month", ex: "一月[いちがつ] 一日[ついたち]は お正月[しょうがつ]です。", exEn: "January 1st is New Year's Day." },
+  { id: 9, cat: "日付・時間", w: "二日[ふつか]", m: "2nd day / 2 days", ex: "旅行[りょこう]は 二日[ふつか]からです。", exEn: "The trip starts from the 2nd." },
+  { id: 10, cat: "日付・時間", w: "三日[みっか]", m: "3rd day / 3 days", ex: "三日[みっか]間[かん] 休[やす]みました。", exEn: "I rested for three days." },
+  { id: 11, cat: "日付・時間", w: "四日[よっか]", m: "4th day / 4 days", ex: "四日[よっか]に 荷物[にもつ]が 届[とど]きます。", exEn: "The package will arrive on the 4th." },
+  { id: 12, cat: "日付・時間", w: "五日[いつか]", m: "5th day / 5 days", ex: "五月[ごがつ] 五日[いつか]は こどもの日[ひ]です。", exEn: "May 5th is Children's Day." },
+  { id: 13, cat: "日付・時間", w: "八日[ようか]", m: "8th day / 8 days", ex: "八日[ようか]の 朝[あさ]に 出発[しゅっぱつ]します。", exEn: "I will depart on the morning of the 8th." },
+  { id: 14, cat: "日付・時間", w: "十日[とおか]", m: "10th day / 10 days", ex: "あと 十日[とおか]で 夏休[なつやす]みです。", exEn: "Summer vacation starts in 10 more days." },
+  { id: 15, cat: "日付・時間", w: "二十日[はつか]", m: "20th day / 20 days", ex: "誕生日[たんじょうび]は 十一月[じゅういちがつ] 二十日[はつか]です。", exEn: "My birthday is November 20th." },
+  { id: 16, cat: "日付・時間", w: "朝[あさ]", m: "morning", ex: "朝[あさ] 7時[じ]に 起[お]きます。", exEn: "I wake up at 7 in the morning." },
+  { id: 17, cat: "日付・時間", w: "夜[よる]", m: "night / evening", ex: "夜[よる] 11時[じ]に 寝[ね]ます。", exEn: "I go to bed at 11 at night." },
+  { id: 18, cat: "日付・時間", w: "週末[しゅうまつ]", m: "weekend", ex: "週末[しゅうまつ]は 公園[こうえん]で 散歩[さんぽ]します。", exEn: "I take a walk in the park on weekends." },
+
+  // 2. 数え方 (Counters & Numbers) - 16 words
+  { id: 19, cat: "数え方", w: "一つ[ひとつ]", m: "one (general object)", ex: "りんごを 一つ[ひとつ] ください。", exEn: "Please give me one apple." },
+  { id: 20, cat: "数え方", w: "二つ[ふたつ]", m: "two (general objects)", ex: "みかんが 二つ[ふたつ] あります。", exEn: "There are two mandarin oranges." },
+  { id: 21, cat: "数え方", w: "三つ[みっつ]", m: "three (general objects)", ex: "ケーキを 三つ[みっつ] 買[か]いました。", exEn: "I bought three cakes." },
+  { id: 22, cat: "数え方", w: "四つ[よっつ]", m: "four (general objects)", ex: "椅子[いす]が 四つ[よっつ] 並[なら]んでいます。", exEn: "Four chairs are lined up." },
+  { id: 23, cat: "数え方", w: "五つ[いつつ]", m: "five (general objects)", ex: "質問[しつもん]が 五つ[いつつ] あります。", exEn: "I have five questions." },
+  { id: 24, cat: "数え方", w: "一人[ひとり]", m: "one person / alone", ex: "一人[ひとり]で 映画[えいが]を 見[み]に行[い]きます。", exEn: "I go to see a movie alone." },
+  { id: 25, cat: "数え方", w: "二人[ふたり]", m: "two people", ex: "駅[えき]で 友達[ともだち]と 二人[ふたり]で 会[あ]います。", exEn: "The two of us will meet at the station." },
+  { id: 26, cat: "数え方", w: "三人[さんにん]", m: "three people", ex: "家族[かぞく]は 三人[さんにん]です。", exEn: "There are three people in my family." },
+  { id: 27, cat: "数え方", w: "一枚[いちまい]", m: "one flat object (paper, shirt)", ex: "切手[きって]を 一枚[いちまい] 買[か]います。", exEn: "I will buy one stamp." },
+  { id: 28, cat: "数え方", w: "一本[いっぽん]", m: "one long object (pen, bottle)", ex: "ペンを 一本[いっぽん] 貸[か]してください。", exEn: "Please lend me one pen." },
+  { id: 29, cat: "数え方", w: "一杯[いっぱい]", m: "one cup / glass", ex: "毎朝[まいあさ] コーヒーを 一杯[いっぱい] 飲[の]みます。", exEn: "I drink one cup of coffee every morning." },
+  { id: 30, cat: "数え方", w: "一匹[いっぴき]", m: "one small animal", ex: "うちには 猫[ねこ]が 一匹[いっぴき] います。", exEn: "We have one cat at home." },
+  { id: 31, cat: "数え方", w: "一台[いちだい]", m: "one machine / vehicle", ex: "自転車[じてんしゃ]を 一台[いちだい] 持[も]っています。", exEn: "I own one bicycle." },
+  { id: 32, cat: "数え方", w: "一冊[いっさつ]", m: "one bound volume (book)", ex: "図書館[としょかん]で 本[ほん]を 一冊[いっさつ] 借[か]りました。", exEn: "I borrowed one book at the library." },
+  { id: 33, cat: "数え方", w: "百[ひゃく]", m: "one hundred (100)", ex: "この パンは 百円[ひゃくえん]です。", exEn: "This bread is 100 yen." },
+  { id: 34, cat: "数え方", w: "千[せん]", m: "one thousand (1,000)", ex: "千円[せんえん]札[さつ]を 持[も]っています。", exEn: "I have a 1,000-yen bill." },
+
+  // 3. 動物の名前 (Animals) - 14 words
+  { id: 35, cat: "動物", w: "犬[いぬ]", m: "dog", ex: "公園[こうえん]で 犬[いぬ]と 遊[あそ]びます。", exEn: "I play with my dog in the park." },
+  { id: 36, cat: "動物", w: "猫[ねこ]", m: "cat", ex: "ソファの 上[うえ]で 猫[ねこ]が 寝[ね]ています。", exEn: "A cat is sleeping on the sofa." },
+  { id: 37, cat: "動物", w: "鳥[とり]", m: "bird", ex: "空[そら]を 白[しろ]い 鳥[とり]が 飛[と]んでいます。", exEn: "A white bird is flying in the sky." },
+  { id: 38, cat: "動物", w: "魚[さかな]", m: "fish", ex: "川[かわ]に 小[ちい]さい 魚[さかな]が います。", exEn: "There are small fish in the river." },
+  { id: 39, cat: "動物", w: "うさぎ", m: "rabbit", ex: "うさぎは 耳[みみ]が 長[なが]いです。", exEn: "Rabbits have long ears." },
+  { id: 40, cat: "動物", w: "馬[うま]", m: "horse", ex: "牧場[ぼくじょう]で 馬[うま]に 乗[の]りました。", exEn: "I rode a horse at the ranch." },
+  { id: 41, cat: "動物", w: "牛[うし]", m: "cow / cattle", ex: "牛[うし]から 牛乳[ぎゅうにゅう]が とれます。", exEn: "We get milk from cows." },
+  { id: 42, cat: "動物", w: "豚[ぶた]", m: "pig", ex: "ピンク色[いろ]の 豚[ぶた]の ぬいぐるみです。", exEn: "It is a pink pig stuffed animal." },
+  { id: 43, cat: "動物", w: "熊[くま]", m: "bear", ex: "森[もり]の 中[なか]に 熊[くま]が 住[す]んでいます。", exEn: "Bears live in the forest." },
+  { id: 44, cat: "動物", w: "象[ぞう]", m: "elephant", ex: "動物園[どうぶつえん]で 大[おお]きい 象[ぞう]を 見[み]ました。", exEn: "I saw a big elephant at the zoo." },
+  { id: 45, cat: "動物", w: "猿[さる]", m: "monkey", ex: "猿[さる]が 木[き]に 登[のぼ]っています。", exEn: "A monkey is climbing a tree." },
+  { id: 46, cat: "動物", w: "ねずみ", m: "mouse / rat", ex: "チーズを 食[た]べる ねずみの 絵[え]です。", exEn: "It's a picture of a mouse eating cheese." },
+  { id: 47, cat: "動物", w: "亀[かめ]", m: "turtle / tortoise", ex: "亀[かめ]は ゆっくり 歩[ある]きます。", exEn: "Turtles walk slowly." },
+  { id: 48, cat: "動物", w: "パンダ", m: "panda", ex: "パンダは 笹[ささ]の 葉[は]を 食[た]べます。", exEn: "Pandas eat bamboo leaves." },
+
+  // 4. 基本動詞 (Basic Verbs) - 18 words
+  { id: 49, cat: "基本動詞", w: "食[た]べる", m: "to eat", ex: "朝[あさ]ごはんに パンを 食[た]べます。", exEn: "I eat bread for breakfast." },
+  { id: 50, cat: "基本動詞", w: "飲[の]む", m: "to drink", ex: "冷[つめ]たい 水[みず]を 飲[の]みます。", exEn: "I drink cold water." },
+  { id: 51, cat: "基本動詞", w: "行[い]く", m: "to go", ex: "スーパーへ 買[か]い物[もの]に 行[い]きます。", exEn: "I go to the supermarket for shopping." },
+  { id: 52, cat: "基本動詞", w: "来[く]る", m: "to come", ex: "明日[あした] 友達[ともだち]が 家[いえ]に 来[く]ます。", exEn: "My friend is coming to my house tomorrow." },
+  { id: 53, cat: "基本動詞", w: "帰[かえ]る", m: "to return / go home", ex: "夕方[ゆうがた] 6時[じ]に うちへ 帰[かえ]ります。", exEn: "I go home at 6 in the evening." },
+  { id: 54, cat: "基本動詞", w: "見[み]る", m: "to see / watch / look", ex: "テレビで ニュースを 見[み]ます。", exEn: "I watch the news on TV." },
+  { id: 55, cat: "基本動詞", w: "聞[き]く", m: "to listen / hear / ask", ex: "部屋[へや]で 音楽[おんがく]を 聞[き]きます。", exEn: "I listen to music in my room." },
+  { id: 56, cat: "基本動詞", w: "読[よ]む", m: "to read", ex: "寝[ね]る 前[まえ]に 本[ほん]を 読[よ]みます。", exEn: "I read a book before going to bed." },
+  { id: 57, cat: "基本動詞", w: "書[か]く", m: "to write / draw", ex: "ノートに 漢字[かんじ]を 書[か]きます。", exEn: "I write kanji in my notebook." },
+  { id: 58, cat: "基本動詞", w: "話[はな]す", m: "to speak / talk", ex: "先生[せんせい]と 日本語[にほんご]で 話[はな]します。", exEn: "I speak in Japanese with the teacher." },
+  { id: 59, cat: "基本動詞", w: "買[か]う", m: "to buy", ex: "駅[えき]の 近[ちか]くで 牛乳[ぎゅうにゅう]を 買[か]います。", exEn: "I buy milk near the station." },
+  { id: 60, cat: "基本動詞", w: "作[つく]る", m: "to make / cook", ex: "母[はは]と 一緒[いっしょ]に 料理[りょうり]を 作[つく]ります。", exEn: "I cook food together with my mother." },
+  { id: 61, cat: "基本動詞", w: "起[お]きる", m: "to wake up / get up", ex: "日曜日[にちようび]は 遅[おそ]く 起[お]きます。", exEn: "I wake up late on Sundays." },
+  { id: 62, cat: "基本動詞", w: "寝[ね]る", m: "to sleep / go to bed", ex: "疲[つか]れたので 早[はや]く 寝[ね]ます。", exEn: "I am tired, so I will go to bed early." },
+  { id: 63, cat: "基本動詞", w: "歩[ある]く", m: "to walk", ex: "駅[えき]まで 10分[ぷん] 歩[ある]きます。", exEn: "I walk 10 minutes to the station." },
+  { id: 64, cat: "基本動詞", w: "走[はし]る", m: "to run", ex: "毎朝[まいあさ] 公園[こうえん]を 走[はし]ります。", exEn: "I run in the park every morning." },
+  { id: 65, cat: "基本動詞", w: "開[あ]ける", m: "to open", ex: "暑[あつ]いので 窓[まど]を 開[あ]けます。", exEn: "Because it's hot, I open the window." },
+  { id: 66, cat: "基本動詞", w: "閉[し]める", m: "to close / shut", ex: "ドアを 閉[し]めて ください。", exEn: "Please close the door." },
+
+  // 5. 形容詞 (Adjectives) - 16 words
+  { id: 67, cat: "形容詞", w: "大[おお]きい", m: "big / large", ex: "とても 大[おお]きい ぬいぐるみですね。", exEn: "That is a very big stuffed toy, isn't it?" },
+  { id: 68, cat: "形容詞", w: "小[ちい]さい", m: "small / little", ex: "ポケットに 小[ちい]さい 鍵[かぎ]が あります。", exEn: "There is a small key in my pocket." },
+  { id: 69, cat: "形容詞", w: "新[あたら]しい", m: "new", ex: "新[あたら]しい 靴[くつ]を 買[か]いました。", exEn: "I bought new shoes." },
+  { id: 70, cat: "形容詞", w: "古[ふる]い", m: "old (things)", ex: "これは 古[ふる]い 時計[とけい]ですが 動[うご]きます。", exEn: "This is an old clock, but it works." },
+  { id: 71, cat: "形容詞", w: "暑[あつ]い", m: "hot (weather)", ex: "夏[なつ]は 毎日[まいにち] 暑[あつ]いです。", exEn: "It is hot every day in summer." },
+  { id: 72, cat: "形容詞", w: "寒[さむ]い", m: "cold (weather)", ex: "今日[きょう]は とても 寒[さむ]いですね。", exEn: "It is very cold today, isn't it?" },
+  { id: 73, cat: "形容詞", w: "冷[つめ]たい", m: "cold (to the touch / drinks)", ex: "冷[つめ]たい 牛乳[ぎゅうにゅう]が 飲[の]みたいです。", exEn: "I want to drink cold milk." },
+  { id: 74, cat: "形容詞", w: "おいしい", m: "delicious / tasty", ex: "この ケーキは とても おいしいです。", exEn: "This cake is very delicious." },
+  { id: 75, cat: "形容詞", w: "高[たか]い", m: "high / expensive", ex: "あの カバンは ちょっと 高[たか]いです。", exEn: "That bag is a little expensive." },
+  { id: 76, cat: "形容詞", w: "安[やす]い", m: "cheap / inexpensive", ex: "この スーパーは 野菜[やさい]が 安[やす]いです。", exEn: "Vegetables are cheap at this supermarket." },
+  { id: 77, cat: "形容詞", w: "楽[たの]しい", m: "fun / enjoyable", ex: "日本語[にほんご]の クラスは 楽[たの]しいです。", exEn: "Japanese class is fun." },
+  { id: 78, cat: "形容詞", w: "難[むずか]しい", m: "difficult / hard", ex: "漢字[かんじ]は 少[すこ]し 難[むずか]しいです。", exEn: "Kanji is a little difficult." },
+  { id: 79, cat: "形容詞", w: "優[やさ]しい", m: "kind / gentle / easy", ex: "先生[せんせい]は いつも 優[やさ]しいです。", exEn: "The teacher is always kind." },
+  { id: 80, cat: "形容詞", w: "忙[いそが]しい", m: "busy", ex: "今週[こんしゅう]は 仕事[しごと]が 忙[いそが]しいです。", exEn: "Work is busy this week." },
+  { id: 81, cat: "形容詞", w: "きれい（な）", m: "pretty / clean", ex: "部屋[へや]を きれいに 掃除[そうじ]しました。", exEn: "I cleaned my room neatly." },
+  { id: 82, cat: "形容詞", w: "静[しず]か（な）", m: "quiet", ex: "図書館[としょかん]の 中[なか]は とても 静[しず]かです。", exEn: "Inside the library is very quiet." },
+
+  // 6. 日常の単語 (Daily Life & Objects) - 18 words
+  { id: 83, cat: "日常の単語", w: "牛乳[ぎゅうにゅう]", m: "milk", ex: "冷蔵庫[れいぞうこ]に 牛乳[ぎゅうにゅう]が 入[はい]っています。", exEn: "There is milk in the refrigerator." },
+  { id: 84, cat: "日常の単語", w: "ぬいぐるみ", m: "stuffed animal / plush toy", ex: "ベッドの 上[うえ]に くまの ぬいぐるみが あります。", exEn: "There is a bear stuffed toy on the bed." },
+  { id: 85, cat: "日常の単語", w: "水[みず]", m: "water", ex: "お水[みず]を 一杯[いっぱい] ください。", exEn: "Please give me a glass of water." },
+  { id: 86, cat: "日常の単語", w: "卵[たまご]", m: "egg", ex: "朝[あさ] 卵[たまご]を 二つ[ふたつ] 食[た]べました。", exEn: "I ate two eggs in the morning." },
+  { id: 87, cat: "日常の単語", w: "ご飯[はん]", m: "rice / meal", ex: "もう 晩[ばん]ご飯[はん]を 食[た]べましたか。", exEn: "Have you eaten dinner already?" },
+  { id: 88, cat: "日常の単語", w: "箸[はし]", m: "chopsticks", ex: "日本[にほん]では 箸[はし]で ご飯[はん]を 食[た]べます。", exEn: "In Japan, people eat meals with chopsticks." },
+  { id: 89, cat: "日常の単語", w: "鍵[かぎ]", m: "key", ex: "ドアの 鍵[かぎ]を 閉[し]めました。", exEn: "I locked the door key." },
+  { id: 90, cat: "日常の単語", w: "財布[さいふ]", m: "wallet", ex: "カバンの 中[なか]に 財布[さいふ]を 入[い]れます。", exEn: "I put my wallet inside my bag." },
+  { id: 91, cat: "日常の単語", w: "傘[かさ]", m: "umbrella", ex: "雨[あめ]が 降[ふ]りそうなので 傘[かさ]を 持[も]ちます。", exEn: "It looks like rain, so I'll take an umbrella." },
+  { id: 92, cat: "日常の単語", w: "眼鏡[めがね]", m: "eyeglasses", ex: "本[ほん]を 読[よ]む とき 眼鏡[めがね]を かけます。", exEn: "I wear glasses when I read books." },
+  { id: 93, cat: "日常の単語", w: "時計[とけい]", m: "watch / clock", ex: "壁[かべ]に 丸[まる]い 時計[とけい]が かかっています。", exEn: "A round clock is hanging on the wall." },
+  { id: 94, cat: "日常の単語", w: "携帯電話[けいたいでんわ]", m: "mobile phone / smartphone", ex: "携帯電話[けいたいでんわ]で 写真[しゃしん]を 撮[と]ります。", exEn: "I take photos with my mobile phone." },
+  { id: 95, cat: "日常の単語", w: "布団[ふとん]", m: "futon / bedding", ex: "夜[よる] 暖[あたた]かい 布団[ふとん]で 寝[ね]ます。", exEn: "I sleep in a warm futon at night." },
+  { id: 96, cat: "日常の単語", w: "枕[まくら]", m: "pillow", ex: "やわらかい 枕[まくら]が 好[す]きです。", exEn: "I like soft pillows." },
+  { id: 97, cat: "日常の単語", w: "冷蔵庫[れいぞうこ]", m: "refrigerator", ex: "ジュースを 冷蔵庫[れいぞうこ]に 入[い]れます。", exEn: "I put the juice in the refrigerator." },
+  { id: 98, cat: "日常の単語", w: "洗濯機[せんたくき]", m: "washing machine", ex: "洗濯機[せんたくき]で 服[ふく]を 洗[あら]います。", exEn: "I wash clothes in the washing machine." },
+  { id: 99, cat: "日常の単語", w: "歯ブラシ[は]", m: "toothbrush", ex: "新[あたら]しい 歯ブラシ[は]を 買[か]いました。", exEn: "I bought a new toothbrush." },
+  { id: 100, cat: "日常の単語", w: "タオル", m: "towel", ex: "顔[かお]を 洗[あら]って タオルで 拭[ふ]きます。", exEn: "I wash my face and wipe it with a towel." }
+];
+
+// State management with LocalStorage for 7-day persistence
+const STORAGE_KEY = 'jp_vocab_100_flashcards_v1';
+let state = {
+  progress: {}, // { [id]: 'new' | 'review' | 'mastered' }
+  daysStudied: [], // ['2026-12-16', ...]
+  furigana: true
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved) state = { ...state, ...saved };
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function recordToday() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!state.daysStudied.includes(today)) {
+    state.daysStudied.push(today);
+    saveState();
+  }
+}
+
+let queue = [];
+let isFlipped = false;
+
+const catSelect = document.getElementById('catSelect');
+const wordDisplay = document.getElementById('wordDisplay');
+const meaningDisplay = document.getElementById('meaningDisplay');
+const exJpDisplay = document.getElementById('exJpDisplay');
+const exEnDisplay = document.getElementById('exEnDisplay');
+const backContent = document.getElementById('backContent');
+const tapHint = document.getElementById('tapHint');
+const flipBtn = document.getElementById('flipBtn');
+const rateActions = document.getElementById('rateActions');
+const cardArea = document.getElementById('cardArea');
+const completePanel = document.getElementById('completePanel');
+
+function getStatus(id) {
+  return state.progress[id] || 'new';
+}
+
+function buildQueue(shuffle = false) {
+  const filter = catSelect.value;
+  let list = VOCAB.filter(item => {
+    const st = getStatus(item.id);
+    if (filter === 'all') return st !== 'mastered';
+    if (filter === 'review') return st === 'review';
+    return item.cat === filter && st !== 'mastered';
+  });
+
+  // If all in category are already mastered, load all in that category for review
+  if (list.length === 0 && filter !== 'review') {
+    list = VOCAB.filter(item => filter === 'all' ? true : item.cat === filter);
+  }
+
+  if (shuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  queue = list.map(x => x.id);
+  renderAll();
+}
+
+function updateStats() {
+  let mastered = 0, review = 0, unseen = 0;
+  VOCAB.forEach(item => {
+    const st = getStatus(item.id);
+    if (st === 'mastered') mastered++;
+    else if (st === 'review') review++;
+    else unseen++;
+  });
+
+  document.getElementById('statMastered').textContent = mastered;
+  document.getElementById('statReview').textContent = review;
+  document.getElementById('statUnseen').textContent = unseen;
+  document.getElementById('statQueue').textContent = queue.length;
+  document.getElementById('progressBar').value = mastered;
+
+  // Render 7-Day Tracker
+  const tracker = document.getElementById('dayTracker');
+  tracker.innerHTML = '';
+  const count = state.daysStudied.length;
+  for (let d = 1; d <= 7; d++) {
+    const div = document.createElement('div');
+    div.className = 'day-pill' + (d <= count ? ' done' : (d === count + 1 ? ' today' : ''));
+    div.textContent = d <= count ? `Day ${d} ✓` : `Day ${d}`;
+    tracker.appendChild(div);
+  }
+
+  // Render Table
+  const tbody = document.getElementById('wordTableBody');
+  tbody.innerHTML = '';
+  VOCAB.forEach(item => {
+    const st = getStatus(item.id);
+    const tr = document.createElement('tr');
+    const stLabel = st === 'mastered' ? '<span style="color:var(--good);font-weight:700;">✓ 覚えた</span>' :
+                    st === 'review' ? '<span style="color:var(--bad);font-weight:700;">↻ 要復習</span>' :
+                    '<span style="color:var(--muted);">未学習</span>';
+    tr.innerHTML = `
+      <td>${item.id}</td>
+      <td>${item.cat}</td>
+      <td>${toPlainReading(item.w)}</td>
+      <td>${item.m}</td>
+      <td>${stLabel}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderCard() {
+  if (queue.length === 0) {
+    cardArea.classList.add('hidden');
+    completePanel.classList.remove('hidden');
+    return;
+  }
+  cardArea.classList.remove('hidden');
+  completePanel.classList.add('hidden');
+
+  const currentId = queue[0];
+  const item = VOCAB.find(x => x.id === currentId);
+  const st = getStatus(item.id);
+
+  document.getElementById('cardMeta').textContent = `No.${item.id} / 100 • ${item.cat}`;
+  const badge = document.getElementById('cardStatusBadge');
+  if (st === 'review') {
+    badge.className = 'badge review';
+    badge.textContent = '↻ 再出題カード';
+  } else if (st === 'mastered') {
+    badge.className = 'badge mastered';
+    badge.textContent = '✓ 習得済み';
+  } else {
+    badge.className = 'badge';
+    badge.textContent = '新規カード';
+  }
+
+  wordDisplay.innerHTML = toRuby(item.w);
+  meaningDisplay.textContent = item.m;
+  exJpDisplay.innerHTML = toRuby(item.ex);
+  exEnDisplay.textContent = item.exEn;
+
+  isFlipped = false;
+  backContent.classList.add('hidden');
+  tapHint.classList.remove('hidden');
+  flipBtn.classList.remove('hidden');
+  rateActions.classList.add('hidden');
+}
+
+function flipCard() {
+  if (isFlipped || queue.length === 0) return;
+  isFlipped = true;
+  backContent.classList.remove('hidden');
+  tapHint.classList.add('hidden');
+  flipBtn.classList.add('hidden');
+  rateActions.classList.remove('hidden');
+}
+
+function handleRate(knewIt) {
+  if (queue.length === 0) return;
+  recordToday();
+  const currentId = queue.shift();
+
+  if (knewIt) {
+    state.progress[currentId] = 'mastered';
+  } else {
+    state.progress[currentId] = 'review';
+    // Re-insert 3 to 5 cards later (or at the end if fewer cards remain) so it gets re-tested soon!
+    const insertPos = Math.min(queue.length, Math.floor(Math.random() * 3) + 3);
+    queue.splice(insertPos, 0, currentId);
+  }
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  document.body.classList.toggle('hide-rt', !state.furigana);
+  document.getElementById('toggleFuriBtn').textContent = `ふりがな: ${state.furigana ? 'ON' : 'OFF'}`;
+  updateStats();
+  renderCard();
+}
+
+// Event Listeners
+document.getElementById('cardBody').addEventListener('click', flipCard);
+flipBtn.addEventListener('click', flipCard);
+document.getElementById('btnKnow').addEventListener('click', () => handleRate(true));
+document.getElementById('btnAgain').addEventListener('click', () => handleRate(false));
+
+catSelect.addEventListener('change', () => buildQueue(false));
+document.getElementById('shuffleBtn').addEventListener('click', () => buildQueue(true));
+
+document.getElementById('toggleFuriBtn').addEventListener('click', () => {
+  state.furigana = !state.furigana;
+  saveState();
+  renderAll();
+});
+
+document.getElementById('restartSessionBtn').addEventListener('click', () => {
+  const filter = catSelect.value;
+  VOCAB.forEach(item => {
+    if (filter === 'all' || item.cat === filter) {
+      delete state.progress[item.id];
+    }
+  });
+  saveState();
+  buildQueue(false);
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  if (confirm('1週間の学習記録と習得データをすべてリセットしますか？')) {
+    state = { progress: {}, daysStudied: [], furigana: true };
+    saveState();
+    catSelect.value = 'all';
+    buildQueue(false);
+  }
+});
+
+// Keyboard shortcuts (Space to flip, 1 for Again, 2 for Mastered)
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!isFlipped) flipCard();
+  } else if (isFlipped && (e.key === '1' || e.key === 'ArrowLeft')) {
+    handleRate(false);
+  } else if (isFlipped && (e.key === '2' || e.key === 'ArrowRight')) {
+    handleRate(true);
+  }
+});
+
+// Initialize
+buildQueue(false);
+</script>
+</body>
+</html>
