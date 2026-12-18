@@ -26,7 +26,7 @@
     background: var(--bg);
     color: var(--text);
     font: 16px system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-    line-height: 1.6;
+    line-height: 1.7;
   }
   main {
     max-width: 780px;
@@ -44,7 +44,7 @@
   h1 {
     font-size: clamp(22px, 4.5vw, 32px);
     margin: 6px 0 8px;
-    line-height: 1.3;
+    line-height: 1.4;
   }
   small.tag {
     color: var(--primary);
@@ -54,8 +54,24 @@
   }
   p.sub {
     margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 2.0;
+  }
+  .en-sub {
+    display: block;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+  .en-inline {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-top: 2px;
   }
   .controls-bar {
     display: flex;
@@ -76,6 +92,7 @@
     background: #fff;
     color: var(--text);
     font-weight: 600;
+    max-width: 100%;
   }
   button {
     border: 0;
@@ -98,7 +115,8 @@
     color: #fff;
     flex: 1;
     padding: 14px;
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.4;
   }
   button.good-btn:hover { background: #114d2d; }
   button.bad-btn {
@@ -106,7 +124,8 @@
     color: #fff;
     flex: 1;
     padding: 14px;
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.4;
   }
   button.bad-btn:hover { background: #822029; }
   button:disabled {
@@ -132,7 +151,9 @@
   }
   .stat-label {
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.5;
   }
   progress {
     width: 100%;
@@ -143,7 +164,7 @@
   .day-tracker {
     display: flex;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 10px;
     flex-wrap: wrap;
   }
   .day-pill {
@@ -170,7 +191,7 @@
 
   /* Flashcard Area */
   .card-container {
-    min-height: 340px;
+    min-height: 360px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -185,6 +206,7 @@
     color: var(--muted);
     border-bottom: 1px solid var(--border);
     padding-bottom: 10px;
+    gap: 8px;
   }
   .badge {
     background: var(--secondary);
@@ -193,6 +215,7 @@
     border-radius: 999px;
     font-weight: 700;
     font-size: 12px;
+    white-space: nowrap;
   }
   .badge.review {
     background: var(--bad-bg);
@@ -215,17 +238,21 @@
     letter-spacing: 0.02em;
   }
   ruby rt {
-    font-size: 0.42em;
+    font-size: 0.48em;
     color: var(--primary);
     font-weight: 600;
   }
-  .furigana-toggle-area {
-    margin-bottom: 10px;
+  /* Smaller rt on UI text so lines stay clean */
+  .ui-ruby rt {
+    font-size: 0.62em;
+    color: var(--muted);
+    font-weight: 500;
   }
   .tap-hint {
-    color: var(--muted);
+    color: var(--text);
     font-size: 14px;
     margin-top: 16px;
+    line-height: 1.9;
   }
   .back-content {
     margin-top: 20px;
@@ -239,7 +266,7 @@
     to { opacity: 1; transform: translateY(0); }
   }
   .meaning-box {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--primary);
     margin-bottom: 14px;
@@ -255,7 +282,7 @@
     font-size: 19px;
     font-weight: 700;
     margin-bottom: 4px;
-    line-height: 2.1;
+    line-height: 2.2;
   }
   .example-en {
     font-size: 14px;
@@ -270,15 +297,21 @@
     width: 100%;
     padding: 14px;
     font-size: 16px;
+    line-height: 1.5;
   }
   .hidden { display: none !important; }
-  .hide-rt rt { visibility: hidden; }
+  /* Only hide furigana on the flashcards/examples when toggled off, keep UI readable */
+  .hide-rt .word-main rt,
+  .hide-rt .example-jp rt {
+    visibility: hidden;
+  }
 
   /* Word List Modal / Accordion */
   details summary {
     font-weight: 700;
     cursor: pointer;
     color: var(--primary);
+    line-height: 1.9;
   }
   table {
     width: 100%;
@@ -292,12 +325,9 @@
     text-align: left;
   }
   th { background: var(--bg); }
-  .status-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-right: 4px;
+  footer {
+    font-size: 14px;
+    line-height: 2.0;
   }
   @media (max-width: 520px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -309,54 +339,66 @@
 <main>
   <header>
     <small class="tag">JAPANESE • 100 ESSENTIAL WORDS • 7-DAY CHALLENGE</small>
-    <h1>日本語 基本語彙100 フラッシュ暗記カード</h1>
-    <p class="sub">日付・数え方・動物・基本動詞・形容詞・日常の言葉（100語）。「まだ覚えていない」を選んだカードは自動で再出題されます。進捗はブラウザに自動保存されるので、1週間かけて毎日トライできます！</p>
+    <h1 class="ui-ruby">
+      <ruby>日本語<rt>にほんご</rt></ruby> <ruby>基本語彙<rt>きほんごい</rt></ruby>100 フラッシュ<ruby>暗記<rt>あんき</rt></ruby>カード
+      <span class="en-sub" style="font-size:16px;font-weight:600;">100 Basic Japanese Vocabulary Flashcards</span>
+    </h1>
+    <p class="sub ui-ruby">
+      <ruby>日付<rt>ひづけ</rt></ruby>・<ruby>数<rt>かぞ</rt></ruby>え<ruby>方<rt>かた</rt></ruby>・<ruby>動物<rt>どうぶつ</rt></ruby>・<ruby>基本動詞<rt>きほんどうし</rt></ruby>・<ruby>形容詞<rt>けいようし</rt></ruby>・<ruby>日常<rt>にちじょう</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>（100<ruby>語<rt>ご</rt></ruby>）。
+      「まだ<ruby>覚<rt>おぼ</rt></ruby>えていない」を<ruby>選<rt>えら</rt></ruby>んだカードは<ruby>自動<rt>じどう</rt></ruby>で<ruby>再出題<rt>さいしゅつだい</rt></ruby>されます。
+      <ruby>進捗<rt>しんちょく</rt></ruby>はブラウザに<ruby>自動保存<rt>じどうほぞん</rt></ruby>されるので、1<ruby>週間<rt>しゅうかん</rt></ruby>かけて<ruby>毎日<rt>まいにち</rt></ruby>トライできます！
+      <span class="en-sub">Covers dates, counters, animals, basic verbs, adjectives, and everyday words (100 words total). Cards marked "Not yet" will automatically reappear later. Your progress is saved automatically in your browser so you can practice every day for a week!</span>
+    </p>
   </header>
 
   <section class="panel">
     <div class="controls-bar">
       <div>
-        <label for="catSelect" style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">カテゴリー / Mode</label>
+        <label for="catSelect" class="ui-ruby" style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">
+          カテゴリー / Category &amp; Mode
+        </label>
         <select id="catSelect">
           <option value="all">すべて (All 100 words)</option>
-          <option value="review">苦手のみ集中復習 (Missed / Review Only)</option>
-          <option value="日付・時間">1. 日付・時間 (Dates & Time)</option>
-          <option value="数え方">2. 数え方 (Counters & Numbers)</option>
-          <option value="動物">3. 動物の名前 (Animals)</option>
-          <option value="基本動詞">4. 基本動詞 (Basic Verbs)</option>
-          <option value="形容詞">5. 形容詞 (Adjectives)</option>
-          <option value="日常の単語">6. 日常の単語 (Daily Life & Objects)</option>
+          <option value="review">にがてだけ ふくしゅう (Review Missed Only)</option>
+          <option value="日付・時間">1. ひづけ・じかん (Dates &amp; Time)</option>
+          <option value="数え方">2. かぞえかた (Counters &amp; Numbers)</option>
+          <option value="動物">3. どうぶつの なまえ (Animals)</option>
+          <option value="基本動詞">4. きほんどうし (Basic Verbs)</option>
+          <option value="形容詞">5. けいようし (Adjectives)</option>
+          <option value="日常の単語">6. にちじょうの たんご (Daily Life &amp; Objects)</option>
         </select>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-        <button class="secondary" id="toggleFuriBtn" type="button">ふりがな: ON</button>
-        <button class="secondary" id="shuffleBtn" type="button">シャッフル</button>
+        <button class="secondary" id="toggleFuriBtn" type="button">ふりがな / Furigana: ON</button>
+        <button class="secondary" id="shuffleBtn" type="button">シャッフル / Shuffle</button>
       </div>
     </div>
 
-    <div class="stats-grid">
+    <div class="stats-grid ui-ruby">
       <div class="stat-box">
         <span class="stat-num" id="statMastered" style="color:var(--good)">0</span>
-        <span class="stat-label">覚えた (Mastered)</span>
+        <span class="stat-label"><ruby>覚<rt>おぼ</rt></ruby>えた<span class="en-inline">Mastered</span></span>
       </div>
       <div class="stat-box">
         <span class="stat-num" id="statReview" style="color:var(--bad)">0</span>
-        <span class="stat-label">要復習 (To Review)</span>
+        <span class="stat-label"><ruby>要復習<rt>ようふくしゅう</rt></ruby><span class="en-inline">To Review</span></span>
       </div>
       <div class="stat-box">
         <span class="stat-num" id="statUnseen">100</span>
-        <span class="stat-label">未学習 (New)</span>
+        <span class="stat-label"><ruby>未学習<rt>みがくしゅう</rt></ruby><span class="en-inline">New</span></span>
       </div>
       <div class="stat-box">
         <span class="stat-num" id="statQueue">100</span>
-        <span class="stat-label">残りキュー (Queue)</span>
+        <span class="stat-label"><ruby>残<rt>のこ</rt></ruby>りカード<span class="en-inline">In Queue</span></span>
       </div>
     </div>
 
     <progress id="progressBar" max="100" value="0"></progress>
 
-    <div style="margin-top:12px;">
-      <small style="font-weight:700;color:var(--muted);">1週間チャレンジ記録 (7-Day Practice Log):</small>
+    <div style="margin-top:14px;">
+      <small class="ui-ruby" style="font-weight:700;color:var(--text);">
+        1<ruby>週間<rt>しゅうかん</rt></ruby>チャレンジ<ruby>記録<rt>きろく</rt></ruby> (7-Day Practice Log):
+      </small>
       <div class="day-tracker" id="dayTracker"></div>
     </div>
   </section>
@@ -364,12 +406,15 @@
   <section class="card-container" id="cardArea">
     <div class="card-header">
       <span id="cardMeta">#1 • カテゴリー</span>
-      <span class="badge" id="cardStatusBadge">未学習</span>
+      <span class="badge" id="cardStatusBadge">新規 / New</span>
     </div>
 
-    <div class="card-body" id="cardBody" title="クリックして答えを見る">
+    <div class="card-body" id="cardBody" title="クリックして答えを見る / Click to flip">
       <div class="word-main" id="wordDisplay"></div>
-      <div class="tap-hint" id="tapHint">タップまたは「答えを見る」を押してください (Click to flip)</div>
+      <div class="tap-hint ui-ruby" id="tapHint">
+        タップ または「<ruby>答<rt>こた</rt></ruby>えを<ruby>見<rt>み</rt></ruby>る」を おしてください
+        <span class="en-sub">Tap the card or click "Show Answer" below</span>
+      </div>
 
       <div class="back-content hidden" id="backContent">
         <div class="meaning-box" id="meaningDisplay"></div>
@@ -381,43 +426,65 @@
     </div>
 
     <div>
-      <button class="flip-btn" id="flipBtn" type="button">答えを見る / Flip Card</button>
+      <button class="flip-btn" id="flipBtn" type="button">
+        こたえを みる / Show Answer
+      </button>
       <div class="card-actions hidden" id="rateActions">
-        <button class="bad-btn" id="btnAgain" type="button">✗ まだ覚えていない (あとで再出題)</button>
-        <button class="good-btn" id="btnKnow" type="button">✓ 覚えた！ (Mastered)</button>
+        <button class="bad-btn" id="btnAgain" type="button">
+          ✗ まだ おぼえていない (あとで もういちど)<br>
+          <span style="font-size:12px;font-weight:500;">Not yet (Review again soon)</span>
+        </button>
+        <button class="good-btn" id="btnKnow" type="button">
+          ✓ おぼえた！<br>
+          <span style="font-size:12px;font-weight:500;">Got it! (Mastered)</span>
+        </button>
       </div>
     </div>
   </section>
 
-  <section class="panel hidden" id="completePanel" style="text-align:center;">
-    <h2 style="margin-top:0;color:var(--good);">🎉 このセットのカードをすべて完了しました！</h2>
-    <p>よく頑張りました！「まだ覚えていない」を選んだ単語もすべてクリアしました。<br>明日また開いて記憶を定着させましょう。</p>
-    <button id="restartSessionBtn" type="button">もう一度最初から練習する</button>
+  <section class="panel hidden ui-ruby" id="completePanel" style="text-align:center;">
+    <h2 style="margin-top:0;color:var(--good);">
+      🎉 このセットの カードを すべて おわりました！
+      <span class="en-sub" style="font-size:15px;">You finished all cards in this set!</span>
+    </h2>
+    <p>
+      よく がんばりました！「まだ <ruby>覚<rt>おぼ</rt></ruby>えていない」を <ruby>選<rt>えら</rt></ruby>んだ <ruby>単語<rt>たんご</rt></ruby>も すべて クリアしました。<br>
+      <ruby>明日<rt>あした</rt></ruby> また ひらいて <ruby>練習<rt>れんしゅう</rt></ruby>しましょう。
+      <span class="en-sub">Great job! You cleared all words, including the ones you missed. Come back tomorrow to keep it fresh!</span>
+    </p>
+    <button id="restartSessionBtn" type="button">
+      もういちど さいしょから れんしゅうする / Restart This Set
+    </button>
   </section>
 
   <details class="panel">
-    <summary>全100語リスト＆習得状況を確認する (View All 100 Words)</summary>
+    <summary class="ui-ruby">
+      <ruby>全<rt>ぜん</rt></ruby>100<ruby>語<rt>ご</rt></ruby>リスト＆<ruby>覚<rt>おぼ</rt></ruby>えた<ruby>記録<rt>きろく</rt></ruby>を <ruby>見<rt>み</rt></ruby>る (View All 100 Words &amp; Progress)
+    </summary>
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
             <th>No.</th>
-            <th>カテゴリー</th>
-            <th>単語 (ふりがな)</th>
-            <th>意味</th>
-            <th>状態</th>
+            <th>カテゴリー<span class="en-inline">Category</span></th>
+            <th>たんご (ふりがな)<span class="en-inline">Word</span></th>
+            <th>いみ<span class="en-inline">Meaning</span></th>
+            <th>じょうたい<span class="en-inline">Status</span></th>
           </tr>
         </thead>
         <tbody id="wordTableBody"></tbody>
       </table>
     </div>
     <div style="margin-top:16px;text-align:right;">
-      <button class="secondary" id="resetAllBtn" type="button" style="color:var(--bad);">学習データをリセット (Reset Progress)</button>
+      <button class="secondary" id="resetAllBtn" type="button" style="color:var(--bad);">
+        きろくを リセットする / Reset All Progress
+      </button>
     </div>
   </details>
 
-  <footer>
-    学習記録は自動保存されます（ブラウザのローカルストレージを使用）。1日15〜20語ずつ進めたり、週末に全100語総復習したりして1週間でマスターしましょう！
+  <footer class="ui-ruby">
+    <ruby>学習記録<rt>がくしゅうきろく</rt></ruby>は <ruby>自動保存<rt>じどうほぞん</rt></ruby>されます（ブラウザに <ruby>保存<rt>ほぞん</rt></ruby>）。1<ruby>日<rt>にち</rt></ruby>15〜20<ruby>語<rt>ご</rt></ruby>ずつ <ruby>進<rt>すす</rt></ruby>めたり、<ruby>週末<rt>しゅうまつ</rt></ruby>に <ruby>全部<rt>ぜんぶ</rt></ruby> <ruby>復習<rt>ふくしゅう</rt></ruby>したりして、1<ruby>週間<rt>しゅうかん</rt></ruby>で マスターしましょう！
+    <span class="en-sub">Your progress is automatically saved in your browser (localStorage). Try 15–20 words a day and review everything on the weekend to master all 100 words in a week!</span>
   </footer>
 </main>
 
@@ -429,6 +496,15 @@ function toRuby(str) {
 function toPlainReading(str) {
   return str.replace(/([一-龯々ヶ]+)\[([^\]]+)\]/g, '$1（$2）');
 }
+
+const CAT_LABELS = {
+  "日付・時間": "ひづけ・じかん (Dates & Time)",
+  "数え方": "かぞえかた (Counters)",
+  "動物": "どうぶつ (Animals)",
+  "基本動詞": "きほんどうし (Basic Verbs)",
+  "形容詞": "けいようし (Adjectives)",
+  "日常の単語": "にちじょうの たんご (Daily Life)"
+};
 
 // 100 Basic Japanese Vocabulary Words
 const VOCAB = [
@@ -549,7 +625,7 @@ const VOCAB = [
 const STORAGE_KEY = 'jp_vocab_100_flashcards_v1';
 let state = {
   progress: {}, // { [id]: 'new' | 'review' | 'mastered' }
-  daysStudied: [], // ['2026-12-16', ...]
+  daysStudied: [], // ['2026-12-18', ...]
   furigana: true
 };
 
@@ -600,7 +676,6 @@ function buildQueue(shuffle = false) {
     return item.cat === filter && st !== 'mastered';
   });
 
-  // If all in category are already mastered, load all in that category for review
   if (list.length === 0 && filter !== 'review') {
     list = VOCAB.filter(item => filter === 'all' ? true : item.cat === filter);
   }
@@ -647,12 +722,12 @@ function updateStats() {
   VOCAB.forEach(item => {
     const st = getStatus(item.id);
     const tr = document.createElement('tr');
-    const stLabel = st === 'mastered' ? '<span style="color:var(--good);font-weight:700;">✓ 覚えた</span>' :
-                    st === 'review' ? '<span style="color:var(--bad);font-weight:700;">↻ 要復習</span>' :
-                    '<span style="color:var(--muted);">未学習</span>';
+    const stLabel = st === 'mastered' ? '<span style="color:var(--good);font-weight:700;">✓ おぼえた<span class="en-inline">Mastered</span></span>' :
+                    st === 'review' ? '<span style="color:var(--bad);font-weight:700;">↻ もういちど<span class="en-inline">Review</span></span>' :
+                    '<span style="color:var(--muted);">まだ<span class="en-inline">New</span></span>';
     tr.innerHTML = `
       <td>${item.id}</td>
-      <td>${item.cat}</td>
+      <td>${CAT_LABELS[item.cat] || item.cat}</td>
       <td>${toPlainReading(item.w)}</td>
       <td>${item.m}</td>
       <td>${stLabel}</td>
@@ -674,17 +749,17 @@ function renderCard() {
   const item = VOCAB.find(x => x.id === currentId);
   const st = getStatus(item.id);
 
-  document.getElementById('cardMeta').textContent = `No.${item.id} / 100 • ${item.cat}`;
+  document.getElementById('cardMeta').textContent = `No.${item.id} / 100 • ${CAT_LABELS[item.cat] || item.cat}`;
   const badge = document.getElementById('cardStatusBadge');
   if (st === 'review') {
     badge.className = 'badge review';
-    badge.textContent = '↻ 再出題カード';
+    badge.textContent = '↻ もういちど / Review';
   } else if (st === 'mastered') {
     badge.className = 'badge mastered';
-    badge.textContent = '✓ 習得済み';
+    badge.textContent = '✓ おぼえた / Mastered';
   } else {
     badge.className = 'badge';
-    badge.textContent = '新規カード';
+    badge.textContent = 'しんき / New';
   }
 
   wordDisplay.innerHTML = toRuby(item.w);
@@ -717,7 +792,6 @@ function handleRate(knewIt) {
     state.progress[currentId] = 'mastered';
   } else {
     state.progress[currentId] = 'review';
-    // Re-insert 3 to 5 cards later (or at the end if fewer cards remain) so it gets re-tested soon!
     const insertPos = Math.min(queue.length, Math.floor(Math.random() * 3) + 3);
     queue.splice(insertPos, 0, currentId);
   }
@@ -727,7 +801,7 @@ function handleRate(knewIt) {
 
 function renderAll() {
   document.body.classList.toggle('hide-rt', !state.furigana);
-  document.getElementById('toggleFuriBtn').textContent = `ふりがな: ${state.furigana ? 'ON' : 'OFF'}`;
+  document.getElementById('toggleFuriBtn').textContent = `ふりがな / Furigana: ${state.furigana ? 'ON' : 'OFF'}`;
   updateStats();
   renderCard();
 }
@@ -759,7 +833,8 @@ document.getElementById('restartSessionBtn').addEventListener('click', () => {
 });
 
 document.getElementById('resetAllBtn').addEventListener('click', () => {
-  if (confirm('1週間の学習記録と習得データをすべてリセットしますか？')) {
+  if (confirm('1しゅうかんの きろくを すべて リセットしますか？
+Reset all your progress and 7-day log?')) {
     state = { progress: {}, daysStudied: [], furigana: true };
     saveState();
     catSelect.value = 'all';
