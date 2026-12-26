@@ -833,8 +833,7 @@ document.getElementById('restartSessionBtn').addEventListener('click', () => {
 });
 
 document.getElementById('resetAllBtn').addEventListener('click', () => {
-  if (confirm('1しゅうかんの きろくを すべて リセットしますか？
-Reset all your progress and 7-day log?')) {
+  if (confirm('1しゅうかんの きろくを すべて リセットしますか？\nReset all your progress and 7-day log?')) {
     state = { progress: {}, daysStudied: [], furigana: true };
     saveState();
     catSelect.value = 'all';
